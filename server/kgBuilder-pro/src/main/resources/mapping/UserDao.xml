@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.warmer.web.dao.UserDao">
+
+    <!-- 结果映射 -->
+    <resultMap type="com.warmer.web.entity.User" id="BaseResultMap">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="username" column="username" jdbcType="VARCHAR"/>
+        <result property="password" column="password" jdbcType="VARCHAR"/>
+        <result property="email" column="email" jdbcType="VARCHAR"/>
+        <result property="phone" column="phone" jdbcType="VARCHAR"/>
+        <result property="nickName" column="nick_name" jdbcType="VARCHAR"/>
+        <result property="avatar" column="avatar" jdbcType="VARCHAR"/>
+        <result property="role" column="role" jdbcType="VARCHAR"/>
+        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="lastLoginTime" column="last_login_time" jdbcType="TIMESTAMP"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, username, password, email, phone, nick_name, avatar, role, status, 
+        last_login_time, create_time, update_time
+    </sql>
+
+    <!-- 根据主键删除 -->
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        delete from kg_user where id = #{id,jdbcType=INTEGER}
+    </delete>
+
+    <!-- 插入记录 -->
+    <insert id="insert" parameterType="com.warmer.web.entity.User" useGeneratedKeys="true" keyProperty="id">
+        insert into kg_user (username, password, email, phone, nick_name, avatar, role, status, last_login_time, create_time, update_time)
+        values (#{username,jdbcType=VARCHAR}, #{password,jdbcType=VARCHAR}, #{email,jdbcType=VARCHAR}, 
+                #{phone,jdbcType=VARCHAR}, #{nickName,jdbcType=VARCHAR}, #{avatar,jdbcType=VARCHAR}, 
+                #{role,jdbcType=VARCHAR}, #{status,jdbcType=INTEGER}, #{lastLoginTime,jdbcType=TIMESTAMP}, 
+                #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
+    </insert>
+
+    <!-- 根据主键查询 -->
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_user
+        where id = #{id,jdbcType=INTEGER}
+    </select>
+
+    <!-- 根据主键更新 -->
+    <update id="updateByPrimaryKey" parameterType="com.warmer.web.entity.User">
+        update kg_user
+        <set>
+            <if test="username != null">username = #{username,jdbcType=VARCHAR},</if>
+            <if test="password != null">password = #{password,jdbcType=VARCHAR},</if>
+            <if test="email != null">email = #{email,jdbcType=VARCHAR},</if>
+            <if test="phone != null">phone = #{phone,jdbcType=VARCHAR},</if>
+            <if test="nickName != null">nick_name = #{nickName,jdbcType=VARCHAR},</if>
+            <if test="avatar != null">avatar = #{avatar,jdbcType=VARCHAR},</if>
+            <if test="role != null">role = #{role,jdbcType=VARCHAR},</if>
+            <if test="status != null">status = #{status,jdbcType=INTEGER},</if>
+            <if test="lastLoginTime != null">last_login_time = #{lastLoginTime,jdbcType=TIMESTAMP},</if>
+            update_time = #{updateTime,jdbcType=TIMESTAMP}
+        </set>
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <!-- 根据用户名查询 -->
+    <select id="selectByUsername" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_user
+        where username = #{username,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 根据邮箱查询 -->
+    <select id="selectByEmail" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_user
+        where email = #{email,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 根据手机号查询 -->
+    <select id="selectByPhone" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_user
+        where phone = #{phone,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 根据角色查询 -->
+    <select id="selectByRole" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_user
+        where role = #{role,jdbcType=VARCHAR}
+        order by create_time desc
+    </select>
+
+    <!-- 根据状态查询 -->
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_user
+        where status = #{status,jdbcType=INTEGER}
+        order by create_time desc
+    </select>
+
+    <!-- 分页查询用户 -->
+    <select id="selectByPage" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_user
+        order by create_time desc
+        limit #{offset}, #{limit}
+    </select>
+
+    <!-- 带筛选条件的分页查询用户 -->
+    <select id="selectByPageWithSearch" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_user
+        <where>
+            <if test="username != null and username != ''">
+                and username like concat('%', #{username}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                and email like concat('%', #{email}, '%')
+            </if>
+            <if test="role != null and role != ''">
+                and role = #{role}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by create_time desc
+        limit #{offset}, #{limit}
+    </select>
+
+    <!-- 查询用户总数 -->
+    <select id="selectCount" resultType="java.lang.Integer">
+        select count(*) from kg_user
+    </select>
+
+    <!-- 带筛选条件查询用户总数 -->
+    <select id="selectCountWithSearch" resultType="java.lang.Integer">
+        select count(*) from kg_user
+        <where>
+            <if test="username != null and username != ''">
+                and username like concat('%', #{username}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                and email like concat('%', #{email}, '%')
+            </if>
+            <if test="role != null and role != ''">
+                and role = #{role}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <!-- 更新最后登录时间 -->
+    <update id="updateLastLoginTime" parameterType="java.lang.Integer">
+        update kg_user
+        set last_login_time = NOW()
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <!-- 检查用户名是否存在 -->
+    <select id="checkUsernameExists" parameterType="java.lang.String" resultType="java.lang.Integer">
+        select count(*) from kg_user where username = #{username,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 检查邮箱是否存在 -->
+    <select id="checkEmailExists" parameterType="java.lang.String" resultType="java.lang.Integer">
+        select count(*) from kg_user where email = #{email,jdbcType=VARCHAR}
+    </select>
+
+</mapper>

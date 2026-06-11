@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.warmer.web.dao.ArticleDao">
+
+    <!-- 结果映射 -->
+    <resultMap type="com.warmer.web.entity.Article" id="BaseResultMap">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="title" column="title" jdbcType="VARCHAR"/>
+        <result property="content" column="content" jdbcType="LONGVARCHAR"/>
+        <result property="summary" column="summary" jdbcType="LONGVARCHAR"/>
+        <result property="categoryId" column="category_id" jdbcType="INTEGER"/>
+        <result property="author" column="author" jdbcType="VARCHAR"/>
+        <result property="coverImage" column="cover_image" jdbcType="VARCHAR"/>
+        <result property="viewCount" column="view_count" jdbcType="INTEGER"/>
+        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="publishTime" column="publish_time" jdbcType="TIMESTAMP"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="categoryName" column="category_name" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        a.id, a.title, a.content, a.summary, a.category_id, a.author, a.cover_image, 
+        a.view_count, a.status, a.publish_time, a.create_time, a.update_time
+    </sql>
+
+    <!-- 带分类名称的查询结果列 -->
+    <sql id="Join_Column_List">
+        a.id, a.title, a.content, a.summary, a.category_id, a.author, a.cover_image, 
+        a.view_count, a.status, a.publish_time, a.create_time, a.update_time,
+        c.name as category_name
+    </sql>
+
+    <!-- 根据主键删除 -->
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        delete from kg_article where id = #{id,jdbcType=INTEGER}
+    </delete>
+
+    <!-- 插入记录 -->
+    <insert id="insert" parameterType="com.warmer.web.entity.Article" useGeneratedKeys="true" keyProperty="id">
+        insert into kg_article (title, content, summary, category_id, author, cover_image, view_count, status, publish_time, create_time, update_time)
+        values (#{title,jdbcType=VARCHAR}, #{content,jdbcType=LONGVARCHAR}, #{summary,jdbcType=LONGVARCHAR}, #{categoryId,jdbcType=INTEGER}, 
+                #{author,jdbcType=VARCHAR}, #{coverImage,jdbcType=VARCHAR}, #{viewCount,jdbcType=INTEGER}, 
+                #{status,jdbcType=INTEGER}, #{publishTime,jdbcType=TIMESTAMP}, #{createTime,jdbcType=TIMESTAMP}, 
+                #{updateTime,jdbcType=TIMESTAMP})
+    </insert>
+
+    <!-- 根据主键查询 -->
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_article a
+        left join kg_resource_category c on a.category_id = c.id
+        where a.id = #{id,jdbcType=INTEGER}
+    </select>
+
+    <!-- 根据主键更新 -->
+    <update id="updateByPrimaryKey" parameterType="com.warmer.web.entity.Article">
+        update kg_article
+        set title = #{title,jdbcType=VARCHAR},
+            content = #{content,jdbcType=LONGVARCHAR},
+            summary = #{summary,jdbcType=LONGVARCHAR},
+            category_id = #{categoryId,jdbcType=INTEGER},
+            author = #{author,jdbcType=VARCHAR},
+            cover_image = #{coverImage,jdbcType=VARCHAR},
+            status = #{status,jdbcType=INTEGER},
+            publish_time = #{publishTime,jdbcType=TIMESTAMP},
+            update_time = #{updateTime,jdbcType=TIMESTAMP}
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <!-- 分页查询文章 -->
+    <select id="selectByPage" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_article a
+        left join kg_resource_category c on a.category_id = c.id
+        order by a.create_time desc
+        limit #{offset}, #{limit}
+    </select>
+
+    <!-- 分页查询文章（带搜索条件） -->
+    <select id="selectByPageWithSearch" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_article a
+        left join kg_resource_category c on a.category_id = c.id
+        <where>
+            <if test="title != null and title != ''">
+                and a.title like concat('%', #{title,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="categoryId != null">
+                and a.category_id = #{categoryId,jdbcType=INTEGER}
+            </if>
+            <if test="status != null">
+                and a.status = #{status,jdbcType=INTEGER}
+            </if>
+        </where>
+        order by a.create_time desc
+        limit #{offset}, #{limit}
+    </select>
+
+    <!-- 查询总数 -->
+    <select id="selectCount" resultType="java.lang.Integer">
+        select count(*) from kg_article
+    </select>
+
+    <!-- 查询总数（带搜索条件） -->
+    <select id="selectCountWithSearch" resultType="java.lang.Integer">
+        select count(*)
+        from kg_article a
+        <where>
+            <if test="title != null and title != ''">
+                and a.title like concat('%', #{title,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="categoryId != null">
+                and a.category_id = #{categoryId,jdbcType=INTEGER}
+            </if>
+            <if test="status != null">
+                and a.status = #{status,jdbcType=INTEGER}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据分类ID查询 -->
+    <select id="selectByCategoryId" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_article a
+        left join kg_resource_category c on a.category_id = c.id
+        where a.category_id = #{categoryId,jdbcType=INTEGER}
+        order by a.create_time desc
+    </select>
+
+    <!-- 根据状态查询 -->
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_article a
+        left join kg_resource_category c on a.category_id = c.id
+        where a.status = #{status,jdbcType=INTEGER}
+        order by a.create_time desc
+    </select>
+
+    <!-- 根据标题搜索 -->
+    <select id="selectByTitle" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_article a
+        left join kg_resource_category c on a.category_id = c.id
+        where a.title like concat('%', #{title,jdbcType=VARCHAR}, '%')
+        order by a.create_time desc
+    </select>
+
+    <!-- 根据作者查询 -->
+    <select id="selectByAuthor" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_article a
+        left join kg_resource_category c on a.category_id = c.id
+        where a.author = #{author,jdbcType=VARCHAR}
+        order by a.create_time desc
+    </select>
+
+    <!-- 增加浏览次数 -->
+    <update id="incrementViewCount" parameterType="java.lang.Integer">
+        update kg_article
+        set view_count = view_count + 1
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <!-- 查询热门文章 -->
+    <select id="selectHotArticles" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_article a
+        left join kg_resource_category c on a.category_id = c.id
+        where a.status = 1
+        order by a.view_count desc, a.create_time desc
+        limit #{limit}
+    </select>
+
+    <!-- 查询最新文章 -->
+    <select id="selectLatestArticles" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_article a
+        left join kg_resource_category c on a.category_id = c.id
+        where a.status = 1
+        order by a.create_time desc
+        limit #{limit}
+    </select>
+
+</mapper>

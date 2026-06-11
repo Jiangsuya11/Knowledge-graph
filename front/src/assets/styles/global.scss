@@ -1,0 +1,386 @@
+@import './variables.scss';
+
+// 全局样式重置
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.6;
+  color: $text-color;
+  background-color: $bg-color;
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  
+  @media (max-width: 768px) {
+    font-size: 15px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 14px;
+  }
+}
+
+// 容器样式
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  
+  @media (max-width: 768px) {
+    padding: 0 15px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 0 10px;
+  }
+}
+
+// 工具类
+.text-center {
+  text-align: center;
+}
+
+.text-left {
+  text-align: left;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.mb-0 { margin-bottom: 0; }
+.mb-1 { margin-bottom: $spacing-xs; }
+.mb-2 { margin-bottom: $spacing-sm; }
+.mb-3 { margin-bottom: $spacing-md; }
+.mb-4 { margin-bottom: $spacing-lg; }
+.mb-5 { margin-bottom: $spacing-xl; }
+
+.mt-0 { margin-top: 0; }
+.mt-1 { margin-top: $spacing-xs; }
+.mt-2 { margin-top: $spacing-sm; }
+.mt-3 { margin-top: $spacing-md; }
+.mt-4 { margin-top: $spacing-lg; }
+.mt-5 { margin-top: $spacing-xl; }
+
+.p-0 { padding: 0; }
+.p-1 { padding: $spacing-xs; }
+.p-2 { padding: $spacing-sm; }
+.p-3 { padding: $spacing-md; }
+.p-4 { padding: $spacing-lg; }
+.p-5 { padding: $spacing-xl; }
+
+// Element UI 按钮样式覆盖
+.el-button {
+  font-size: 16px;
+  padding: 12px 24px;
+  height: 44px;
+  border-radius: 6px;
+  
+  @media (max-width: 768px) {
+    font-size: 15px;
+    padding: 10px 20px;
+    height: 40px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 14px;
+    padding: 8px 16px;
+    height: 36px;
+  }
+}
+
+
+// 卡片样式
+.card {
+  background: $bg-white;
+  border-radius: $border-radius-md;
+  box-shadow: $box-shadow;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-lg;
+  
+  @media (max-width: 768px) {
+    padding: $spacing-md;
+    margin-bottom: $spacing-md;
+  }
+  
+  @media (max-width: 480px) {
+    padding: $spacing-sm;
+    margin-bottom: $spacing-sm;
+  }
+}
+
+// 响应式设计
+@media (max-width: 768px) {
+  .container {
+    padding: 0 15px;
+  }
+  
+  .card {
+    padding: $spacing-md;
+  }
+}
+
+// 清除浮动
+.clearfix::after {
+  content: '';
+  display: table;
+  clear: both;
+}
+
+// 链接样式
+a {
+  color: $primary-color;
+  text-decoration: none;
+  
+  &:hover {
+    color: $primary-dark;
+    text-decoration: underline;
+  }
+}
+
+// 标题样式
+h1, h2, h3, h4, h5, h6 {
+  margin-top: 0;
+  margin-bottom: $spacing-md;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h1 { 
+  font-size: 32px;
+  @media (max-width: 768px) { font-size: 28px; }
+  @media (max-width: 480px) { font-size: 24px; }
+}
+h2 { 
+  font-size: 28px;
+  @media (max-width: 768px) { font-size: 24px; }
+  @media (max-width: 480px) { font-size: 20px; }
+}
+h3 { 
+  font-size: 24px;
+  @media (max-width: 768px) { font-size: 20px; }
+  @media (max-width: 480px) { font-size: 18px; }
+}
+h4 { 
+  font-size: 20px;
+  @media (max-width: 768px) { font-size: 18px; }
+  @media (max-width: 480px) { font-size: 16px; }
+}
+h5 { 
+  font-size: 18px;
+  @media (max-width: 768px) { font-size: 16px; }
+  @media (max-width: 480px) { font-size: 15px; }
+}
+h6 { 
+  font-size: 16px;
+  @media (max-width: 768px) { font-size: 15px; }
+  @media (max-width: 480px) { font-size: 14px; }
+}
+
+// 段落样式
+p {
+  margin-top: 0;
+  margin-bottom: $spacing-md;
+  font-size: 16px;
+  line-height: 1.6;
+  
+  @media (max-width: 768px) {
+    font-size: 15px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 14px;
+  }
+}
+
+// 列表样式
+ul, ol {
+  margin-top: 0;
+  margin-bottom: $spacing-md;
+  padding-left: $spacing-xl;
+  font-size: 16px;
+  
+  @media (max-width: 768px) {
+    font-size: 15px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 14px;
+  }
+}
+
+// 表格样式
+table {
+  width: 100%;
+  border-collapse: collapse;
+  
+  th, td {
+    padding: $spacing-sm;
+    text-align: left;
+    border-bottom: 1px solid $border-color;
+    font-size: 15px;
+    
+    @media (max-width: 768px) {
+      font-size: 14px;
+      padding: $spacing-xs;
+    }
+    
+    @media (max-width: 480px) {
+      font-size: 13px;
+    }
+  }
+  
+  th {
+    font-weight: 600;
+    background-color: $bg-light;
+    font-size: 16px;
+    
+    @media (max-width: 768px) {
+      font-size: 15px;
+    }
+    
+    @media (max-width: 480px) {
+      font-size: 14px;
+    }
+  }
+}
+
+// 响应式表格
+@media (max-width: 768px) {
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+// Element UI 组件响应式优化
+.el-input,
+.el-select,
+.el-textarea {
+  .el-input__inner,
+  .el-textarea__inner {
+    font-size: 16px;
+    
+    @media (max-width: 768px) {
+      font-size: 15px;
+      height: 40px;
+      line-height: 40px;
+    }
+    
+    @media (max-width: 480px) {
+      font-size: 14px;
+      height: 36px;
+      line-height: 36px;
+    }
+  }
+}
+
+.el-form-item__label {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  
+  @media (max-width: 768px) {
+    font-size: 15px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 14px;
+  }
+}
+
+.el-table {
+  .el-table__header-wrapper th {
+    font-size: 16px;
+    font-weight: 600;
+    
+    @media (max-width: 768px) {
+      font-size: 15px;
+    }
+    
+    @media (max-width: 480px) {
+      font-size: 14px;
+    }
+  }
+  
+  .el-table__body-wrapper td {
+    font-size: 15px;
+    
+    @media (max-width: 768px) {
+      font-size: 14px;
+    }
+    
+    @media (max-width: 480px) {
+      font-size: 13px;
+    }
+  }
+}
+
+.el-pagination {
+  .el-pagination__total,
+  .el-pagination__jump {
+    font-size: 15px;
+    
+    @media (max-width: 768px) {
+      font-size: 14px;
+    }
+  }
+  
+  .el-pager li {
+    font-size: 15px;
+    
+    @media (max-width: 768px) {
+      font-size: 14px;
+    }
+  }
+}
+
+.el-dialog {
+  .el-dialog__title {
+    font-size: 20px;
+    font-weight: 600;
+    
+    @media (max-width: 768px) {
+      font-size: 18px;
+    }
+  }
+}
+
+// 响应式工具类
+@media (max-width: 768px) {
+  .hidden-mobile {
+    display: none !important;
+  }
+  
+  .text-center-mobile {
+    text-align: center !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .hidden-xs {
+    display: none !important;
+  }
+  
+  .text-center-xs {
+    text-align: center !important;
+  }
+}
+
+// 触摸友好的交互元素
+@media (hover: none) and (pointer: coarse) {
+  .el-button,
+  .el-input__inner,
+  .el-select .el-input__inner {
+    min-height: 44px;
+  }
+  
+  .el-table th,
+  .el-table td {
+    padding: 12px 8px;
+  }
+}

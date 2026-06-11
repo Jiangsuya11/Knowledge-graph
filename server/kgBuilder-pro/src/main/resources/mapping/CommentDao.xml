@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.warmer.web.dao.CommentDao">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="com.warmer.web.entity.Comment">
+        <id column="id" jdbcType="INTEGER" property="id" />
+        <result column="content" jdbcType="LONGVARCHAR" property="content" />
+        <result column="user_id" jdbcType="INTEGER" property="userId" />
+        <result column="user_nickname" jdbcType="VARCHAR" property="userNickname" />
+        <result column="resource_type" jdbcType="VARCHAR" property="resourceType" />
+        <result column="resource_id" jdbcType="INTEGER" property="resourceId" />
+        <result column="status" jdbcType="TINYINT" property="status" />
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    </resultMap>
+
+    <!-- 带资源标题的结果映射 -->
+    <resultMap id="JoinResultMap" type="com.warmer.web.entity.Comment" extends="BaseResultMap">
+        <result column="resource_title" jdbcType="VARCHAR" property="resourceTitle" />
+    </resultMap>
+
+    <!-- 基础字段列表 -->
+    <sql id="Base_Column_List">
+        id, content, user_id, user_nickname, resource_type, resource_id, status, create_time, update_time
+    </sql>
+
+    <!-- 带资源标题的字段列表 -->
+    <sql id="Join_Column_List">
+        c.id, c.content, c.user_id, c.user_nickname, c.resource_type, c.resource_id, c.status, c.create_time, c.update_time
+    </sql>
+
+    <!-- 插入评论 -->
+    <insert id="insert" parameterType="com.warmer.web.entity.Comment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO kg_comment (
+            content, user_id, user_nickname, resource_type, resource_id, status, create_time, update_time
+        ) VALUES (
+            #{content,jdbcType=LONGVARCHAR},
+            #{userId,jdbcType=INTEGER},
+            #{userNickname,jdbcType=VARCHAR},
+            #{resourceType,jdbcType=VARCHAR},
+            #{resourceId,jdbcType=INTEGER},
+            #{status,jdbcType=TINYINT},
+            #{createTime,jdbcType=TIMESTAMP},
+            #{updateTime,jdbcType=TIMESTAMP}
+        )
+    </insert>
+
+    <!-- 根据ID更新评论 -->
+    <update id="updateByPrimaryKey" parameterType="com.warmer.web.entity.Comment">
+        UPDATE kg_comment
+        SET content = #{content,jdbcType=LONGVARCHAR},
+            user_id = #{userId,jdbcType=INTEGER},
+            user_nickname = #{userNickname,jdbcType=VARCHAR},
+            resource_type = #{resourceType,jdbcType=VARCHAR},
+            resource_id = #{resourceId,jdbcType=INTEGER},
+            status = #{status,jdbcType=TINYINT},
+            update_time = #{updateTime,jdbcType=TIMESTAMP}
+        WHERE id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <!-- 根据ID删除评论 -->
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        DELETE FROM kg_comment WHERE id = #{id,jdbcType=INTEGER}
+    </delete>
+
+    <!-- 根据ID查询评论 -->
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM kg_comment
+        WHERE id = #{id,jdbcType=INTEGER}
+    </select>
+
+    <!-- 分页查询评论 -->
+    <select id="selectByPage" resultMap="JoinResultMap">
+        SELECT <include refid="Join_Column_List" />,
+               CASE 
+                   WHEN c.resource_type = 'article' THEN a.title
+                   WHEN c.resource_type = 'video' THEN v.title
+                   ELSE '未知资源'
+               END as resource_title
+        FROM kg_comment c
+        LEFT JOIN kg_article a ON c.resource_type = 'article' AND c.resource_id = a.id
+        LEFT JOIN kg_video v ON c.resource_type = 'video' AND c.resource_id = v.id
+        ORDER BY c.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询评论总数 -->
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM kg_comment
+    </select>
+
+    <!-- 根据资源类型和ID查询评论 -->
+    <select id="selectByResource" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM kg_comment
+        WHERE resource_type = #{resourceType,jdbcType=VARCHAR}
+          AND resource_id = #{resourceId,jdbcType=INTEGER}
+          AND status = 1
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据资源类型和ID查询评论数量 -->
+    <select id="selectCountByResource" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM kg_comment
+        WHERE resource_type = #{resourceType,jdbcType=VARCHAR}
+          AND resource_id = #{resourceId,jdbcType=INTEGER}
+          AND status = 1
+    </select>
+
+    <!-- 分页查询评论（带搜索） -->
+    <select id="selectByPageWithSearch" resultMap="JoinResultMap">
+        SELECT <include refid="Join_Column_List" />,
+               CASE 
+                   WHEN c.resource_type = 'article' THEN a.title
+                   WHEN c.resource_type = 'video' THEN v.title
+                   ELSE '未知资源'
+               END as resource_title
+        FROM kg_comment c
+        LEFT JOIN kg_article a ON c.resource_type = 'article' AND c.resource_id = a.id
+        LEFT JOIN kg_video v ON c.resource_type = 'video' AND c.resource_id = v.id
+        <where>
+            <if test="content != null and content != ''">
+                AND c.content LIKE CONCAT('%', #{content}, '%')
+            </if>
+            <if test="resourceType != null and resourceType != ''">
+                AND c.resource_type = #{resourceType}
+            </if>
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+        </where>
+        ORDER BY c.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询评论总数（带搜索） -->
+    <select id="selectCountWithSearch" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM kg_comment c
+        <where>
+            <if test="content != null and content != ''">
+                AND c.content LIKE CONCAT('%', #{content}, '%')
+            </if>
+            <if test="resourceType != null and resourceType != ''">
+                AND c.resource_type = #{resourceType}
+            </if>
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <!-- 更新评论状态 -->
+    <update id="updateStatus">
+        UPDATE kg_comment 
+        SET status = #{status,jdbcType=INTEGER}, 
+            update_time = NOW() 
+        WHERE id = #{id,jdbcType=INTEGER}
+    </update>
+
+</mapper>

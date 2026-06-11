@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.warmer.web.dao.BannerDao">
+
+    <!-- 结果映射 -->
+    <resultMap type="com.warmer.web.entity.Banner" id="BaseResultMap">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="title" column="title" jdbcType="VARCHAR"/>
+        <result property="imageUrl" column="image_url" jdbcType="VARCHAR"/>
+        <result property="linkUrl" column="link_url" jdbcType="VARCHAR"/>
+        <result property="sortOrder" column="sort_order" jdbcType="INTEGER"/>
+        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, title, image_url, link_url, sort_order, status, create_time, update_time
+    </sql>
+
+    <!-- 根据主键删除 -->
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        delete from kg_banner where id = #{id,jdbcType=INTEGER}
+    </delete>
+
+    <!-- 插入记录 -->
+    <insert id="insert" parameterType="com.warmer.web.entity.Banner" useGeneratedKeys="true" keyProperty="id">
+        insert into kg_banner (title, image_url, link_url, sort_order, status, create_time, update_time)
+        values (#{title,jdbcType=VARCHAR}, #{imageUrl,jdbcType=VARCHAR}, #{linkUrl,jdbcType=VARCHAR}, 
+                #{sortOrder,jdbcType=INTEGER}, #{status,jdbcType=INTEGER}, #{createTime,jdbcType=TIMESTAMP}, 
+                #{updateTime,jdbcType=TIMESTAMP})
+    </insert>
+
+    <!-- 根据主键查询 -->
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_banner
+        where id = #{id,jdbcType=INTEGER}
+    </select>
+
+    <!-- 根据主键更新 -->
+    <update id="updateByPrimaryKey" parameterType="com.warmer.web.entity.Banner">
+        update kg_banner
+        set title = #{title,jdbcType=VARCHAR},
+            image_url = #{imageUrl,jdbcType=VARCHAR},
+            link_url = #{linkUrl,jdbcType=VARCHAR},
+            sort_order = #{sortOrder,jdbcType=INTEGER},
+            status = #{status,jdbcType=INTEGER},
+            update_time = #{updateTime,jdbcType=TIMESTAMP}
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <!-- 查询所有启用的轮播图 -->
+    <select id="selectAllEnabled" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_banner
+        where status = 1
+        order by sort_order asc, create_time desc
+    </select>
+
+    <!-- 分页查询轮播图 -->
+    <select id="selectByPage" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_banner
+        order by sort_order asc, create_time desc
+        limit #{offset}, #{limit}
+    </select>
+
+    <!-- 查询总数 -->
+    <select id="selectCount" resultType="java.lang.Integer">
+        select count(*) from kg_banner
+    </select>
+
+    <!-- 根据状态查询 -->
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_banner
+        where status = #{status,jdbcType=INTEGER}
+        order by sort_order asc, create_time desc
+    </select>
+
+    <!-- 根据排序查询 -->
+    <select id="selectBySortOrder" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_banner
+        order by sort_order asc, create_time desc
+    </select>
+
+    <!-- 分页查询轮播图（带搜索条件） -->
+    <select id="selectByPageWithSearch" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from kg_banner
+        <where>
+            <if test="title != null and title != ''">
+                and title like concat('%', #{title}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status,jdbcType=INTEGER}
+            </if>
+        </where>
+        order by sort_order asc, create_time desc
+        limit #{offset}, #{limit}
+    </select>
+
+    <!-- 查询总数（带搜索条件） -->
+    <select id="selectCountWithSearch" resultType="java.lang.Integer">
+        select count(*) from kg_banner
+        <where>
+            <if test="title != null and title != ''">
+                and title like concat('%', #{title}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status,jdbcType=INTEGER}
+            </if>
+        </where>
+    </select>
+
+    <!-- 更新状态 -->
+    <update id="updateStatus">
+        update kg_banner
+        set status = #{status,jdbcType=INTEGER},
+            update_time = NOW()
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <!-- 更新排序 -->
+    <update id="updateSortOrder">
+        update kg_banner
+        set sort_order = #{sortOrder,jdbcType=INTEGER},
+            update_time = NOW()
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+</mapper>

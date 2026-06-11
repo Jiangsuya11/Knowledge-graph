@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.warmer.web.dao.VideoDao">
+
+    <!-- 结果映射 -->
+    <resultMap type="com.warmer.web.entity.Video" id="BaseResultMap">
+        <id property="id" column="id" jdbcType="INTEGER"/>
+        <result property="title" column="title" jdbcType="VARCHAR"/>
+        <result property="description" column="description" jdbcType="LONGVARCHAR"/>
+        <result property="videoUrl" column="video_url" jdbcType="VARCHAR"/>
+        <result property="coverImage" column="cover_image" jdbcType="VARCHAR"/>
+        <result property="duration" column="duration" jdbcType="INTEGER"/>
+        <result property="categoryId" column="category_id" jdbcType="INTEGER"/>
+        <result property="author" column="author" jdbcType="VARCHAR"/>
+        <result property="viewCount" column="view_count" jdbcType="INTEGER"/>
+        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="categoryName" column="category_name" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        v.id, v.title, v.description, v.video_url, v.cover_image, v.duration,
+        v.category_id, v.author, v.view_count, v.status, v.create_time, v.update_time
+    </sql>
+
+    <!-- 带分类名称的查询结果列 -->
+    <sql id="Join_Column_List">
+        v.id, v.title, v.description, v.video_url, v.cover_image, v.duration,
+        v.category_id, v.author, v.view_count, v.status, v.create_time, v.update_time,
+        c.name as category_name
+    </sql>
+
+    <!-- 根据主键删除 -->
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        delete from kg_video where id = #{id,jdbcType=INTEGER}
+    </delete>
+
+    <!-- 插入记录 -->
+    <insert id="insert" parameterType="com.warmer.web.entity.Video" useGeneratedKeys="true" keyProperty="id">
+        insert into kg_video (title, description, video_url, cover_image, duration, 
+                             category_id, author, view_count, status, create_time, update_time)
+        values (#{title,jdbcType=VARCHAR}, #{description,jdbcType=LONGVARCHAR}, 
+                #{videoUrl,jdbcType=VARCHAR}, #{coverImage,jdbcType=VARCHAR}, 
+                #{duration,jdbcType=INTEGER}, #{categoryId,jdbcType=INTEGER}, 
+                #{author,jdbcType=VARCHAR}, #{viewCount,jdbcType=INTEGER}, 
+                #{status,jdbcType=INTEGER}, #{createTime,jdbcType=TIMESTAMP}, 
+                #{updateTime,jdbcType=TIMESTAMP})
+    </insert>
+
+    <!-- 根据主键查询 -->
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_video v
+        left join kg_resource_category c on v.category_id = c.id
+        where v.id = #{id,jdbcType=INTEGER}
+    </select>
+
+    <!-- 根据主键更新 -->
+    <update id="updateByPrimaryKey" parameterType="com.warmer.web.entity.Video">
+        update kg_video
+        set title = #{title,jdbcType=VARCHAR},
+            description = #{description,jdbcType=LONGVARCHAR},
+            video_url = #{videoUrl,jdbcType=VARCHAR},
+            cover_image = #{coverImage,jdbcType=VARCHAR},
+            duration = #{duration,jdbcType=INTEGER},
+            category_id = #{categoryId,jdbcType=INTEGER},
+            author = #{author,jdbcType=VARCHAR},
+            status = #{status,jdbcType=INTEGER},
+            update_time = #{updateTime,jdbcType=TIMESTAMP}
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <!-- 分页查询视频 -->
+    <select id="selectByPage" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_video v
+        left join kg_resource_category c on v.category_id = c.id
+        order by v.create_time desc
+        limit #{offset}, #{limit}
+    </select>
+
+    <!-- 分页查询视频（带搜索条件） -->
+    <select id="selectByPageWithSearch" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_video v
+        left join kg_resource_category c on v.category_id = c.id
+        <where>
+            <if test="title != null and title != ''">
+                and v.title like concat('%', #{title,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="categoryId != null">
+                and v.category_id = #{categoryId,jdbcType=INTEGER}
+            </if>
+            <if test="status != null">
+                and v.status = #{status,jdbcType=INTEGER}
+            </if>
+        </where>
+        order by v.create_time desc
+        limit #{offset}, #{limit}
+    </select>
+
+    <!-- 查询总数 -->
+    <select id="selectCount" resultType="java.lang.Integer">
+        select count(*) from kg_video
+    </select>
+
+    <!-- 查询总数（带搜索条件） -->
+    <select id="selectCountWithSearch" resultType="java.lang.Integer">
+        select count(*)
+        from kg_video v
+        <where>
+            <if test="title != null and title != ''">
+                and v.title like concat('%', #{title,jdbcType=VARCHAR}, '%')
+            </if>
+            <if test="categoryId != null">
+                and v.category_id = #{categoryId,jdbcType=INTEGER}
+            </if>
+            <if test="status != null">
+                and v.status = #{status,jdbcType=INTEGER}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据分类ID查询 -->
+    <select id="selectByCategoryId" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_video v
+        left join kg_resource_category c on v.category_id = c.id
+        where v.category_id = #{categoryId,jdbcType=INTEGER}
+        order by v.create_time desc
+    </select>
+
+    <!-- 根据状态查询 -->
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_video v
+        left join kg_resource_category c on v.category_id = c.id
+        where v.status = #{status,jdbcType=INTEGER}
+        order by v.create_time desc
+    </select>
+
+    <!-- 根据标题搜索 -->
+    <select id="selectByTitle" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_video v
+        left join kg_resource_category c on v.category_id = c.id
+        where v.title like concat('%', #{title,jdbcType=VARCHAR}, '%')
+        order by v.create_time desc
+    </select>
+
+    <!-- 根据作者查询 -->
+    <select id="selectByAuthor" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_video v
+        left join kg_resource_category c on v.category_id = c.id
+        where v.author = #{author,jdbcType=VARCHAR}
+        order by v.create_time desc
+    </select>
+
+    <!-- 增加播放次数 -->
+    <update id="incrementViewCount" parameterType="java.lang.Integer">
+        update kg_video
+        set view_count = view_count + 1
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <!-- 查询热门视频 -->
+    <select id="selectHotVideos" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_video v
+        left join kg_resource_category c on v.category_id = c.id
+        where v.status = 1
+        order by v.view_count desc, v.create_time desc
+        limit #{limit}
+    </select>
+
+    <!-- 查询最新视频 -->
+    <select id="selectLatestVideos" resultMap="BaseResultMap">
+        select <include refid="Join_Column_List" />
+        from kg_video v
+        left join kg_resource_category c on v.category_id = c.id
+        where v.status = 1
+        order by v.create_time desc
+        limit #{limit}
+    </select>
+
+</mapper>

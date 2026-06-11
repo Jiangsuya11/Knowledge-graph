@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper
+	namespace="com.warmer.web.dao.KnowledgeGraphDao">
+	<resultMap id="BaseResultMap" type="com.warmer.web.entity.KgDomain">
+		<id column="id" jdbcType="INTEGER" property="id" />
+		<result column="name" jdbcType="VARCHAR" property="name" />
+		<result column="nodeCount" jdbcType="INTEGER" property="nodeCount" />
+		<result column="shipCount" jdbcType="INTEGER" property="shipCount" />
+		<result column="status" jdbcType="INTEGER" property="status" />
+		<result column="createUser" jdbcType="INTEGER" property="createUser" />
+		<result column="commend" jdbcType="INTEGER" property="commend" />
+		<result column="createTime" jdbcType="TIMESTAMP" property="createTime" />
+		<result column="modifyTime" jdbcType="TIMESTAMP" property="modifyTime" />
+	</resultMap>
+	<resultMap id="BaseFileResultMap" type="com.warmer.web.entity.KgNodeDetailFile">
+		<id column="id" jdbcType="INTEGER" property="id" />
+		<result column="domainId" jdbcType="VARCHAR" property="domainId" />
+		<result column="nodeId" jdbcType="INTEGER" property="nodeId" />
+		<result column="fileName" jdbcType="VARCHAR" property="fileName" />
+		<result column="imageType" jdbcType="INTEGER" property="imageType" />
+		<result column="status" jdbcType="INTEGER" property="status" />
+		<result column="createUser" jdbcType="VARCHAR" property="createUser" />
+		<result column="createTime" jdbcType="VARCHAR" property="createTime" />
+		<result column="modifyUser" jdbcType="VARCHAR" property="modifyUser" />
+		<result column="modifyTime" jdbcType="VARCHAR" property="modifyTime" />
+	</resultMap>
+	<resultMap id="BaseDetailResultMap" type="com.warmer.web.entity.KgNodeDetail">
+		<id column="id" jdbcType="INTEGER" property="id" />
+		<result column="domainId" jdbcType="VARCHAR" property="domainId" />
+		<result column="nodeId" jdbcType="INTEGER" property="nodeId" />
+		<result column="content" jdbcType="VARCHAR" property="content" />
+		<result column="status" jdbcType="INTEGER" property="status" />
+		<result column="createUser" jdbcType="VARCHAR" property="createUser" />
+		<result column="createTime" jdbcType="VARCHAR" property="createTime" />
+		<result column="modifyUser" jdbcType="VARCHAR" property="modifyUser" />
+		<result column="modifyTime" jdbcType="VARCHAR" property="modifyTime" />
+	</resultMap>
+	<sql id="Base_Column_List">
+		id, `name`, description, nodeCount, shipCount,status,createUser,commend,createTime
+	</sql>
+	<select id="getDomains" resultMap="BaseResultMap">
+		SELECT
+		<include refid="Base_Column_List" />
+		FROM kg_domain where status=1 order by createTime desc
+	</select>
+	
+	<select id="getAllDomains" resultMap="BaseResultMap">
+		SELECT
+		<include refid="Base_Column_List" />
+		FROM kg_domain order by createTime desc
+	</select>
+	<select id="getDomainList" resultMap="BaseResultMap" >
+		SELECT
+		<include refid="Base_Column_List" />
+		FROM kg_domain
+		 <where >	
+		 status=1   
+	      <if test="domainName!='' and domainName!=null">
+	      	and name like '%${domainName}%'
+	      </if>
+			 <if test="type!=null">
+				 and `type`=#{type}
+			 </if>
+			 <if test="commend!=null">
+				 and `commend`=#{commend}
+			 </if>
+	    </where>
+		order by createTime desc
+	</select>
+	<select id="getRecommendDomainList" resultMap="BaseResultMap" >
+		SELECT
+		<include refid="Base_Column_List" />
+		FROM kg_domain
+		<where >
+			status=1 and commend=1
+		</where>
+		order by id desc
+	</select>
+	<select id="getDomainByName" resultMap="BaseResultMap" parameterType="String">
+		SELECT
+		<include refid="Base_Column_List" />
+		FROM kg_domain WHERE status=1 and name =#{domainName}
+	</select>
+	<select id="getDomainById" resultMap="BaseResultMap" parameterType="Integer">
+		SELECT
+		<include refid="Base_Column_List" />
+		FROM kg_domain WHERE status=1 and id =#{domainId}
+	</select>
+	<select id="selectById" resultMap="BaseResultMap" parameterType="Integer">
+		SELECT
+		<include refid="Base_Column_List" />
+		FROM kg_domain WHERE status=1 and id =#{domainId}
+	</select>
+
+	<insert id="saveDomain" parameterType="map" keyColumn="id" keyProperty="id"  useGeneratedKeys="true">
+        INSERT INTO kg_domain(name, description, createUser,nodeCount, shipCount,status,type,commend,createTime,modifyTime) VALUES (#{name},#{description},#{createUser},#{nodeCount},#{shipCount},1,#{type},#{commend},now(),now())
+    </insert>
+	<update id="updateDomain" parameterType="map">
+        UPDATE kg_domain
+        SET 
+        <if test="name != null">name =#{name} ,</if>
+        <if test="description != null">description =#{description} ,</if>
+        <if test="createUser != null">createUser=#{createUser} ,</if>
+        <if test="nodeCount != null">nodeCount=#{nodeCount},</if>
+        <if test="shipCount != null">shipCount=#{shipCount},</if>
+        <if test="status != null">status =#{status} ,</if>
+		modifyTime=now()
+        WHERE id = #{id}
+    </update>
+    <delete id="deleteDomain" parameterType="Integer">
+        DELETE FROM kg_domain WHERE id = #{id}
+    </delete>
+    
+    <!-- 删除图谱相关的节点数据 -->
+    <delete id="deleteDomainNodes" parameterType="Integer">
+        DELETE FROM kg_graph_node WHERE domainId = #{domainId}
+    </delete>
+    
+    <!-- 删除图谱相关的节点详情数据 -->
+    <delete id="deleteDomainNodeDetails" parameterType="Integer">
+        DELETE FROM kg_nodedetail WHERE domainId = #{domainId}
+    </delete>
+    
+    <!-- 删除图谱相关的节点文件数据 -->
+    <delete id="deleteDomainNodeFiles" parameterType="Integer">
+        DELETE FROM kg_nodedetail_file WHERE domainId = #{domainId}
+    </delete>
+    
+    <!-- 专门用于状态切换的更新方法 -->
+    <update id="updateStatus" parameterType="map">
+        UPDATE kg_domain 
+        SET status = #{status}, modifyTime = now() 
+        WHERE id = #{id}
+    </update>
+
+	<insert id="saveNodeImage" parameterType="java.util.List" >
+		insert kg_nodedetail_file
+		(Domainid,NodeId,FileName,ImageType,CreateUser,CreateTime,Status)
+		values
+		<foreach collection="maplist" item="item" separator=",">
+			(#{item.domainId},#{item.nodeId} ,#{item.file} ,#{item.imageType},#{item.createUser},#{item.createTime},#{item.status})
+		</foreach>
+	</insert>
+	<insert id="saveNodeContent" parameterType="map" >
+		insert kg_nodedetail
+		(Domainid,NodeId,Content,CreateUser,CreateTime,Status)
+		values
+		(#{params.domainId},#{params.nodeId} ,#{params.content} ,#{params.createUser},#{params.createTime},#{params.status})
+	</insert>
+	<update id="updateNodeContent" parameterType="map">
+        UPDATE kg_nodedetail SET Content =#{params.content} ,ModifyTime=#{params.modifytime} WHERE Domainid=#{params.domainId} and NodeId = #{params.nodeId}
+    </update>
+	<select id="getNodeImageList" resultMap="BaseFileResultMap">
+		SELECT * from kg_nodedetail_file where Status=1 and  Domainid=#{domainId} and NodeId=#{nodeId}
+	</select>
+	<select id="getNodeContent" resultMap="BaseDetailResultMap">
+		SELECT * from kg_nodedetail where Status=1 and  Domainid=#{domainId} and NodeId=#{nodeId}
+	</select>
+	<update id="deleteNodeImage">
+		update kg_nodedetail_file set Status=0 where Domainid=#{domainId} and NodeId=#{nodeId}
+	</update>
+	
+	<select id="getDomainCount" resultType="Integer">
+		SELECT COUNT(*) FROM kg_domain WHERE status = 1
+	</select>
+	
+	<!-- 根据领域获取节点列表 -->
+	<select id="getNodesByDomain" resultType="java.util.Map">
+		SELECT 
+			n.nodeId as id,
+			n.nodeName as name,
+			n.type,
+			n.`left` as x,
+			n.top as y,
+			n.ico as icon,
+			n.state as status,
+			n.domainId
+		FROM kg_graph_node n
+		INNER JOIN kg_domain d ON n.domainId = d.id
+		WHERE d.name = #{domain} AND n.state = '1'
+	</select>
+	
+	<!-- 根据领域获取关系列表 -->
+	<select id="getLinksByDomain" resultType="java.util.Map">
+		SELECT 
+			l.id,
+			l.`from` as source,
+			l.`to` as target,
+			l.label,
+			l.domainId
+		FROM kg_graph_link l
+		INNER JOIN kg_domain d ON l.domainId = d.id
+		WHERE d.name = #{domain}
+	</select>
+	
+	<!-- 在指定领域中搜索节点 -->
+	<select id="searchNodesByDomain" resultType="java.util.Map">
+		SELECT 
+			n.nodeId as id,
+			n.nodeName as name,
+			n.type,
+			n.`left` as x,
+			n.top as y,
+			n.ico as icon,
+			n.state as status,
+			n.domainId
+		FROM kg_graph_node n
+		INNER JOIN kg_domain d ON n.domainId = d.id
+		WHERE d.name = #{domain} 
+		AND n.state = '1'
+		AND n.nodeName LIKE CONCAT('%', #{keyword}, '%')
+	</select>
+	
+	<!-- 根据领域获取启用的节点列表 -->
+	<select id="getEnabledNodesByDomain" resultType="java.util.Map">
+		SELECT 
+			n.nodeId as id,
+			n.nodeName as name,
+			n.type,
+			n.`left` as x,
+			n.top as y,
+			n.ico as icon,
+			n.state as status,
+			n.domainId
+		FROM kg_graph_node n
+		INNER JOIN kg_domain d ON n.domainId = d.id
+		WHERE d.name = #{domain} AND d.status = 1 AND n.state = '1'
+	</select>
+	
+	<!-- 根据领域获取启用的关系列表 -->
+	<select id="getEnabledLinksByDomain" resultType="java.util.Map">
+		SELECT 
+			l.id,
+			l.`from` as source,
+			l.`to` as target,
+			l.label,
+			l.domainId
+		FROM kg_graph_link l
+		INNER JOIN kg_domain d ON l.domainId = d.id
+		WHERE d.name = #{domain} AND d.status = 1
+	</select>
+</mapper>
